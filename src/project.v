@@ -1,6 +1,5 @@
 `default_nettype none
 
-
 // ============================================================================
 // 1. CELDA MULTIPLEXORA 2 A 1
 // ============================================================================
@@ -38,7 +37,6 @@ module full_adder_4bit (
 );
     wire c1, c2, c3;
 
-
     full_adder_1bit fa0 (.a(a[0]), .b(b[0]), .cin(cin), .s(s[0]), .cout(c1));
     full_adder_1bit fa1 (.a(a[1]), .b(b[1]), .cin(c1),  .s(s[1]), .cout(c2));
     full_adder_1bit fa2 (.a(a[2]), .b(b[2]), .cin(c2),  .s(s[2]), .cout(c3));
@@ -70,7 +68,6 @@ module full_subtractor_4bit (
 );
     wire b1, b2, b3;
 
-
     full_subtractor_1bit fs0 (.a(a[0]), .b(b[0]), .bin(bin), .d(d[0]), .bout(b1));
     full_subtractor_1bit fs1 (.a(a[1]), .b(b[1]), .bin(b1),  .d(d[1]), .bout(b2));
     full_subtractor_1bit fs2 (.a(a[2]), .b(b[2]), .bin(b2),  .d(d[2]), .bout(b3));
@@ -90,12 +87,10 @@ module multiplier_4bit (
     wire [3:0] s1, s2, s3;
     wire       c1, c2, c3;
 
-
     assign pp0 = a & {4{b[0]}};
     assign pp1 = a & {4{b[1]}};
     assign pp2 = a & {4{b[2]}};
     assign pp3 = a & {4{b[3]}};
-
 
     full_adder_4bit fa_stage1 (
         .a({1'b0, pp0[3:1]}), .b(pp1), .cin(1'b0), .s(s1), .cout(c1)
@@ -106,7 +101,6 @@ module multiplier_4bit (
     full_adder_4bit fa_stage3 (
         .a({c2, s2[3:1]}),    .b(pp3), .cin(1'b0), .s(s3), .cout(c3)
     );
-
 
     assign p = {c3, s3, s2[0], s1[0], pp0[0]};
 endmodule
@@ -140,17 +134,13 @@ module divider_2bit (
     wire bout1, bout2, bout3, bout4;
     wire p0, dummy_msb;
 
-
     assign err  = ~(b[1] | b[0]);
     assign q[1] = ~bout2;
-
 
     cas_cell etapa1_lsb (.x(a[1]), .y(b[0]), .bin(1'b0),  .ctrl(q[1]), .d(p0),        .bout(bout1));
     cas_cell etapa1_msb (.x(1'b0), .y(b[1]), .bin(bout1), .ctrl(q[1]), .d(dummy_msb), .bout(bout2));
 
-
     assign q[0] = ~bout4;
-
 
     cas_cell etapa2_lsb (.x(a[0]), .y(b[0]), .bin(1'b0),  .ctrl(q[0]), .d(r[0]),      .bout(bout3));
     cas_cell etapa2_msb (.x(p0),   .y(b[1]), .bin(bout3), .ctrl(q[0]), .d(r[1]),      .bout(bout4));
@@ -197,16 +187,13 @@ module mux_alu_8bit (
             wire e1_0, e1_1, e1_2, e1_3;
             wire e2_0, e2_1;
 
-
             mux_2to1 m_s0_0 (.e0(in_sum[i]),  .e1(in_sub[i]),  .sel(s[0]), .q(e1_0));
             mux_2to1 m_s0_1 (.e0(in_mul[i]),  .e1(in_div[i]),  .sel(s[0]), .q(e1_1));
             mux_2to1 m_s0_2 (.e0(in_and[i]),  .e1(in_or[i]),   .sel(s[0]), .q(e1_2));
             mux_2to1 m_s0_3 (.e0(in_nand[i]), .e1(in_nor[i]),  .sel(s[0]), .q(e1_3));
 
-
             mux_2to1 m_s1_0 (.e0(e1_0), .e1(e1_1), .sel(s[1]), .q(e2_0));
             mux_2to1 m_s1_1 (.e0(e1_2), .e1(e1_3), .sel(s[1]), .q(e2_1));
-
 
             mux_2to1 m_mode (.e0(e2_0), .e1(e2_1), .sel(m),    .q(y[i]));
         end
@@ -228,72 +215,58 @@ module tt_um_alu_top (
     input  wire       rst_n     // Reset activo en bajo
 );
 
-
     wire [3:0] A = ui_in[3:0];
     wire [3:0] B = ui_in[7:4];
     wire [1:0] S = uio_in[1:0];
     wire       M = uio_in[2];
 
-
     wire [3:0] res_sum;
     wire       cout_sum;
-
 
     wire [3:0] res_sub;
     wire       bout_sub;
 
-
     wire [7:0] res_mul;
-
 
     wire [1:0] res_div_q;
     wire [1:0] res_div_r;
     wire       err_div;
-
 
     wire [3:0] res_and;
     wire [3:0] res_or;
     wire [3:0] res_nand;
     wire [3:0] res_nor;
 
-
     wire [7:0] bus_sum  = {3'b000, cout_sum, res_sum};
     wire [7:0] bus_sub  = {3'b000, bout_sub, res_sub};
     wire [7:0] bus_mul  = res_mul;
     wire [7:0] bus_div  = {2'b00, res_div_r, 2'b00, res_div_q};
-
 
     wire [7:0] bus_and  = {4'b0000, res_and};
     wire [7:0] bus_or   = {4'b0000, res_or};
     wire [7:0] bus_nand = {4'b0000, res_nand};
     wire [7:0] bus_nor  = {4'b0000, res_nor};
 
-
     full_adder_4bit u_sum (
         .a(A), .b(B), .cin(1'b0), .s(res_sum), .cout(cout_sum)
     );
-
 
     full_subtractor_4bit u_sub (
         .a(A), .b(B), .bin(1'b0), .d(res_sub), .bout(bout_sub)
     );
 
-
     multiplier_4bit u_mul (
         .a(A), .b(B), .p(res_mul)
     );
-
 
     divider_2bit u_div (
         .a(A[1:0]), .b(B[1:0]), .q(res_div_q), .r(res_div_r), .err(err_div)
     );
 
-
     logic_unit_4bit u_logic (
         .a(A), .b(B),
         .op_and(res_and), .op_or(res_or), .op_nand(res_nand), .op_nor(res_nor)
     );
-
 
     mux_alu_8bit u_mux (
         .in_sum(bus_sum),   .in_sub(bus_sub), .in_mul(bus_mul),   .in_div(bus_div),
@@ -301,12 +274,9 @@ module tt_um_alu_top (
         .m(M), .s(S), .y(uo_out)
     );
 
-
     assign uio_oe  = 8'b1111_1000;
     assign uio_out = {2'b00, err_div, bout_sub, cout_sum, 3'b000};
 
-
-    wire _unused = &{ena, clk, rst_n, uio_in[7:3], res_div_r, 1'b0};
-
+    wire _unused = &{ena, clk, rst_n, uio_in[7:3], 1'b0};
 
 endmodule
